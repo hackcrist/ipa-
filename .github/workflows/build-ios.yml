@@ -52,11 +52,11 @@ jobs:
           mkdir -p out/Payload
           cp -R build/Release-iphoneos/3105.app out/Payload/
           cd out
-          zip -qry 3105-unsigned-ios${{ matrix.sdk }}.ipa Payload
+          zip -qry "JULIO-VIP-unsigned-ios${{ matrix.sdk }}.ipa" Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: 3105-unsigned-ipa-ios${{ matrix.sdk }}
-          path: out/3105-unsigned-ios${{ matrix.sdk }}.ipa
+          name: JULIO-VIP-ipa-ios${{ matrix.sdk }}
+          path: out/JULIO-VIP-unsigned-ios${{ matrix.sdk }}.ipa
           if-no-files-found: error
