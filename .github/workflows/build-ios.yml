@@ -10,16 +10,29 @@ jobs:
   build:
     runs-on: macos-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ["26", "27"]
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select newest Xcode
+      - name: Select Xcode with iOS ${{ matrix.sdk }} SDK
         run: |
-          latest=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
-          sudo xcode-select -s "$latest"
-          xcodebuild -version
+          for app in $(ls -d /Applications/Xcode*.app | sort -Vr); do
+            sudo xcode-select -s "$app"
+            if xcodebuild -showsdks 2>/dev/null | grep -q "iphoneos${{ matrix.sdk }}\."; then
+              echo "Using $app"
+              xcodebuild -version
+              xcodebuild -showsdks | grep iphoneos
+              exit 0
+            fi
+          done
+          echo "No installed Xcode provides the iOS ${{ matrix.sdk }} SDK."
+          ls -d /Applications/Xcode*.app
+          exit 1
 
       - name: Build (unsigned)
         run: |
@@ -39,11 +52,11 @@ jobs:
           mkdir -p out/Payload
           cp -R build/Release-iphoneos/3105.app out/Payload/
           cd out
-          zip -qry 3105-unsigned.ipa Payload
+          zip -qry 3105-unsigned-ios${{ matrix.sdk }}.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: 3105-unsigned-ipa
-          path: out/3105-unsigned.ipa
+          name: 3105-unsigned-ipa-ios${{ matrix.sdk }}
+          path: out/3105-unsigned-ios${{ matrix.sdk }}.ipa
           if-no-files-found: error
