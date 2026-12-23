@@ -1,0 +1,8 @@
+*.key
+*.p12
+*.mobileprovision
+*.ipa
+Salida/
+DerivedData/
+xcuserdata/
+.DS_Store

@@ -1,0 +1,20 @@
+import Foundation
+
+// Datos públicos y ficticios para comprobar el formato con el programa de Windows.
+let secreto = Data((0..<32).map { UInt8($0) })
+let id = try Licencias.dispositivo("a1b2-c3d4")
+let hoy = Date(timeIntervalSince1970: Double(Licencias.inicio + 721 * 86400))
+let permanente = try Licencias.emitir(id, dias: 0, secreto: secreto, ahora: hoy, serie: 0x610E)
+let temporal = try Licencias.emitir(id, dias: 30, secreto: secreto, ahora: hoy, serie: 0x70C9)
+precondition(permanente == "ZZZP-23QA-WZAV-T9GF")
+precondition(temporal == "0BQQ-1J95-NEEB-FAMC")
+let vigente = try Licencias.verificar(id, clave: temporal, secreto: secreto, ahora: hoy)
+precondition(vigente.contains("22/01/2027") && vigente.hasPrefix("Vigente"))
+let vencida = try Licencias.verificar(id, clave: temporal, secreto: secreto, ahora: hoy.addingTimeInterval(31*86400))
+precondition(vencida.hasPrefix("Vencida"))
+let otro = try Licencias.dispositivo("11112222")
+let invalida = try? Licencias.verificar(otro, clave: permanente, secreto: secreto)
+precondition(invalida == nil)
+let fueraDeRango = try? Licencias.emitir(id, dias: -1, secreto: secreto)
+precondition(fueraDeRango == nil)
+print("JULIO KEY · Formato y fechas comprobados")
