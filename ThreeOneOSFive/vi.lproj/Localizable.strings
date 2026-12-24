@@ -115,11 +115,11 @@
 "patch.title" = "Patch";
 "patch.add" = "Thêm dự án patch";
 "patch.new" = "Tạo patch";
-"patch.import" = "Nhập .3105";
+"patch.import" = "Nhập .3105 / .3106";
 "patch.export" = "Xuất .3105";
 "patch.edit" = "Sửa";
 "patch.empty_title" = "Chưa có dự án patch";
-"patch.empty_message" = "Tạo dự án mới hoặc nhập một gói .3105.";
+"patch.empty_message" = "Tạo dự án mới hoặc nhập một gói .3105 / .3106.";
 "patch.locked_project" = "Patch đang khóa";
 "patch.tap_to_unlock" = "Chạm để nhập mật khẩu";
 "patch.password_protected" = "Có mật khẩu bảo vệ";
@@ -210,8 +210,8 @@
 "patch.applied_message" = "Đã áp dụng mọi quy tắc và sao lưu các file gốc.";
 "patch.restored_message" = "Đã khôi phục các file gốc.";
 "patch.reset_message" = "Đã đặt lại mọi file về trạng thái của gói lúc Apply.";
-"patch.error.unsupported_format" = "Đây không phải là gói patch .3105 hợp lệ.";
-"patch.error.unsupported_version" = "Patch này yêu cầu phiên bản 3105 mới hơn. Hãy cập nhật ứng dụng trước khi nhập.";
+"patch.error.unsupported_format" = "Đây không phải là gói patch .3105 / .3106 hợp lệ.";
+"patch.error.unsupported_version" = "Phiên bản không tương thích. Ứng dụng chỉ hỗ trợ phiên bản nội bộ từ 1 đến 3 và 9 (phiên bản 9 chỉ dùng để thay thế tệp ứng dụng). Đổi tên tệp không chuyển đổi định dạng.";
 "patch.error.password_or_corrupt" = "Mật khẩu sai hoặc gói đã bị chỉnh sửa.";
 "patch.error.invalid_bundle" = "Hãy nhập bundle identifier hợp lệ của app, không phải UUID container.";
 "patch.error.unsafe_path" = "Đích phải là đường dẫn tương đối an toàn bên trong data container của app.";
@@ -232,7 +232,7 @@
 "patch.error.apply" = "Không thể áp dụng patch. Mọi file đã ghi trước đó đã được rollback.";
 "patch.error.restore" = "Không thể khôi phục file gốc an toàn. App không ghi đè đích chưa được xác minh.";
 "patch.error.reset" = "Không thể đặt lại file theo trạng thái của gói. Mọi thay đổi dở dang đã được rollback.";
-"patch.error.invalid_import_link" = "Liên kết nhập patch không hợp lệ. Hãy dùng liên kết HTTPS an toàn tới gói .3105.";
+"patch.error.invalid_import_link" = "Liên kết nhập patch không hợp lệ. Hãy dùng liên kết HTTPS an toàn tới gói .3105 / .3106.";
 "patch.error.remote_import" = "Không thể tải patch một cách an toàn. Hãy kiểm tra liên kết và thử lại.";
 
 "accessibility.open_logs" = "Mở nhật ký";
@@ -494,9 +494,9 @@
 "tab.installed" = "Đã cài";
 "installed.search" = "Tìm patch hoặc hình nền";
 "installed.empty_title" = "Chưa có nội dung";
-"installed.empty_message" = "Nhập patch .3105 hoặc gói hình nền .tendies để bắt đầu.";
+"installed.empty_message" = "Nhập patch .3105 / .3106 hoặc gói hình nền .tendies để bắt đầu.";
 "installed.loading" = "Đang tải nội dung đã cài…";
-"installed.kind.patch" = "Patch · .3105";
+"installed.kind.patch" = "Patch · .3105 / .3106";
 "installed.kind.wallpaper" = "Hình nền · .tendies";
 "tab.search" = "Tìm kiếm";
 "repository.explore" = "Khám phá";

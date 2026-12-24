@@ -115,11 +115,11 @@
 "patch.title" = "补丁";
 "patch.add" = "添加补丁项目";
 "patch.new" = "新建补丁";
-"patch.import" = "导入 .3105";
+"patch.import" = "导入 .3105 / .3106";
 "patch.export" = "导出 .3105";
 "patch.edit" = "编辑";
 "patch.empty_title" = "没有补丁项目";
-"patch.empty_message" = "创建项目或导入 .3105 软件包。";
+"patch.empty_message" = "创建项目或导入 .3105 / .3106 软件包。";
 "patch.locked_project" = "已锁定的补丁";
 "patch.tap_to_unlock" = "轻点以输入密码";
 "patch.password_protected" = "受密码保护";
@@ -210,8 +210,8 @@
 "patch.applied_message" = "所有补丁规则均已应用，原始文件已备份。";
 "patch.restored_message" = "原始文件已恢复。";
 "patch.reset_message" = "所有补丁文件已重置为应用时的软件包状态。";
-"patch.error.unsupported_format" = "这不是有效的 .3105 补丁软件包。";
-"patch.error.unsupported_version" = "此补丁需要更高版本的 3105。请更新应用后再导入。";
+"patch.error.unsupported_format" = "这不是有效的 .3105 / .3106 补丁软件包。";
+"patch.error.unsupported_version" = "不支持此补丁版本。此应用仅支持内部版本 1 至 3 和 9（版本 9 仅用于替换应用文件）。重命名文件不会转换格式。";
 "patch.error.password_or_corrupt" = "密码不正确，或软件包已被修改。";
 "patch.error.invalid_bundle" = "请输入有效的应用 bundle identifier，而不是容器 UUID。";
 "patch.error.unsafe_path" = "目标必须是应用数据容器内的安全相对路径。";
@@ -232,7 +232,7 @@
 "patch.error.apply" = "无法应用补丁。之前的所有写入均已回滚。";
 "patch.error.restore" = "无法安全恢复原始文件。未覆盖任何未经验证的目标。";
 "patch.error.reset" = "无法将文件重置为应用时的软件包状态。所有部分写入均已回滚。";
-"patch.error.invalid_import_link" = "补丁导入链接无效。请使用指向 .3105 软件包的安全 HTTPS 链接。";
+"patch.error.invalid_import_link" = "补丁导入链接无效。请使用指向 .3105 / .3106 软件包的安全 HTTPS 链接。";
 "patch.error.remote_import" = "无法安全下载补丁。请检查链接后重试。";
 
 "accessibility.open_logs" = "打开日志";
@@ -494,9 +494,9 @@
 "tab.installed" = "已安装";
 "installed.search" = "搜索补丁或壁纸";
 "installed.empty_title" = "尚未安装内容";
-"installed.empty_message" = "导入 .3105 补丁或 .tendies 壁纸包即可开始。";
+"installed.empty_message" = "导入 .3105 / .3106 补丁或 .tendies 壁纸包即可开始。";
 "installed.loading" = "正在载入已安装内容…";
-"installed.kind.patch" = "补丁 · .3105";
+"installed.kind.patch" = "补丁 · .3105 / .3106";
 "installed.kind.wallpaper" = "壁纸 · .tendies";
 "tab.search" = "搜索";
 "repository.explore" = "探索";

@@ -5,8 +5,14 @@ import Security
 
 enum PatchPackageCodec {
     private static let magic = Data("3105PATCH\0".utf8)
+    /// New packages written by this app keep using the schema 3 payload.
     static let latestSchemaVersion = 3
     private static let minimumSchemaVersion = 1
+    /// Upstream 3105 v2 packages use schema 9 for app/group/settings operations.
+    /// Only app-file replacement is compatible with this app; schema 9 payloads
+    /// are accepted after validating that they do not request anything else.
+    private static let schema9Version = 9
+    private static let supportedSchemaVersions: Set<Int> = [1, 2, 3, 9]
 
     private struct Envelope: Codable {
         let schemaVersion: Int
@@ -24,6 +30,27 @@ enum PatchPackageCodec {
     private struct Payload: Codable {
         let project: PatchProject
         let replacementDigests: [String: Data]
+    }
+
+    private struct Schema9PayloadProbe: Decodable {
+        struct Project: Decodable {
+            struct Rule: Decodable {
+                let operation: String?
+                let containerKind: String?
+            }
+
+            struct Directory: Decodable {
+                let containerKind: String?
+            }
+
+            let appGroupIdentifiers: [String]?
+            let systemAppGroupIdentifiers: [String]?
+            let settings: [Data]?
+            let directories: [Directory]
+            let rules: [Rule]
+        }
+
+        let project: Project
     }
 
     static func encodeNew(
@@ -206,7 +233,8 @@ enum PatchPackageCodec {
             throw PatchPackageError.invalidPasswordOrCorruptedPackage
         }
         try validate(project)
-        let schemaVersion = requestedSchemaVersion ?? oldEnvelope.schemaVersion
+        let schemaVersion = requestedSchemaVersion
+            ?? min(oldEnvelope.schemaVersion, latestSchemaVersion)
         guard (minimumSchemaVersion...latestSchemaVersion).contains(schemaVersion) else {
             throw PatchPackageError.unsupportedVersion
         }
@@ -281,6 +309,9 @@ enum PatchPackageCodec {
             key: contentKey,
             aad: payloadAAD(for: envelope.packageID, version: envelope.schemaVersion)
         )
+        if envelope.schemaVersion == schema9Version {
+            try validateSchema9Compatibility(payloadData)
+        }
         let decoder = PropertyListDecoder()
         let payload = try decoder.decode(Payload.self, from: payloadData)
         guard payload.project.id == envelope.packageID else {
@@ -301,6 +332,31 @@ enum PatchPackageCodec {
             }
         }
         return DecodedPatchPackage(project: payload.project, contentKey: contentKey)
+    }
+
+    /// Schema 9 adds container kinds, file operations, app-group targets and
+    /// settings. This app only knows how to replace files in an application
+    /// container, so reject any schema 9 package that asks for more.
+    private static func validateSchema9Compatibility(_ payloadData: Data) throws {
+        let probe: Schema9PayloadProbe
+        do {
+            probe = try PropertyListDecoder().decode(Schema9PayloadProbe.self, from: payloadData)
+        } catch {
+            throw PatchPackageError.unsupportedVersion
+        }
+        let project = probe.project
+        guard (project.appGroupIdentifiers ?? []).isEmpty,
+              (project.systemAppGroupIdentifiers ?? []).isEmpty,
+              (project.settings ?? []).isEmpty,
+              project.directories.allSatisfy({
+                  $0.containerKind == nil || $0.containerKind == "application"
+              }),
+              project.rules.allSatisfy({
+                  ($0.operation == nil || $0.operation == "replace")
+                      && ($0.containerKind == nil || $0.containerKind == "application")
+              }) else {
+            throw PatchPackageError.unsupportedVersion
+        }
     }
 
     static func validate(_ project: PatchProject) throws {
@@ -379,7 +435,7 @@ enum PatchPackageCodec {
         } catch {
             throw PatchPackageError.invalidPasswordOrCorruptedPackage
         }
-        guard (minimumSchemaVersion...latestSchemaVersion).contains(envelope.schemaVersion) else {
+        guard supportedSchemaVersions.contains(envelope.schemaVersion) else {
             throw PatchPackageError.unsupportedVersion
         }
         guard envelope.keyFingerprint.count == 32,
@@ -389,7 +445,7 @@ enum PatchPackageCodec {
         }
         if envelope.isPasswordProtected {
             guard envelope.publicContentKey == nil,
-                  (minimumSchemaVersion...latestSchemaVersion).contains(
+                  supportedSchemaVersions.contains(
                     envelope.keyAADVersion ?? envelope.schemaVersion
                   ),
                   envelope.kdfSalt?.count == 16,

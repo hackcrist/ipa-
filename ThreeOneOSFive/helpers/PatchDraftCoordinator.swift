@@ -13,11 +13,17 @@ enum PatchImportSource: Equatable {
 }
 
 enum PatchImportRoute {
+    static let fileExtensions = ["3105", "3106"]
+
+    static func recognizes(_ url: URL) -> Bool {
+        fileExtensions.contains(url.pathExtension.lowercased())
+    }
+
     static let urlScheme = "threeoneosfive"
 
     static func resolve(_ incomingURL: URL) -> PatchImportSource {
         if incomingURL.isFileURL {
-            return incomingURL.pathExtension.lowercased() == "3105"
+            return recognizes(incomingURL)
                 ? .file(incomingURL)
                 : .invalid
         }

@@ -3,8 +3,15 @@ import UIKit
 import UniformTypeIdentifiers
 
 private enum PatchPackagePickerPolicy {
-    static let packageType = UTType(filenameExtension: "3105") ?? .data
-    static let allowedContentTypes: [UTType] = [packageType, .data]
+    static let allowedContentTypes: [UTType] = {
+        var types: [UTType] = []
+        for ext in PatchImportRoute.fileExtensions {
+            if let type = UTType(filenameExtension: ext), !types.contains(type) {
+                types.append(type)
+            }
+        }
+        return types.isEmpty ? [.data] : types
+    }()
     static let copiesSelectedDocument = true
 }
 

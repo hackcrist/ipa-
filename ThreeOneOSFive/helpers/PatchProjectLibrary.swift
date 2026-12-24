@@ -66,7 +66,7 @@ enum PatchProjectLibrary {
               ) else { return [] }
 
         var byID: [UUID: PatchLibraryItem] = [:]
-        for url in urls where url.pathExtension.lowercased() == "3105" {
+        for url in urls where PatchImportRoute.recognizes(url) {
             do {
                 let data = try readPackage(at: url)
                 let summary = try PatchPackageCodec.inspect(data)
@@ -177,27 +177,6 @@ enum PatchProjectLibrary {
         )
     }
 
-    static func overlappingTargetPath(
-        in project: PatchProject,
-        excludingPackageID: UUID,
-        fileManager: FileManager = .default
-    ) -> String? {
-        var occupied = Set<String>()
-        for item in load(fileManager: fileManager) where item.id != excludingPackageID {
-            guard let other = item.project else { continue }
-            for rule in other.rules {
-                occupied.insert(rule.bundleID + "\0" + rule.relativePath)
-            }
-        }
-        for rule in project.rules {
-            let key = rule.bundleID + "\0" + rule.relativePath
-            if occupied.contains(key) {
-                return rule.bundleID + "/" + rule.relativePath
-            }
-        }
-        return nil
-    }
-
     static func installImportedPackage(
         data: Data,
         decoded: DecodedPatchPackage,
@@ -210,16 +189,9 @@ enum PatchProjectLibrary {
             packageID: summary.packageID,
             fileManager: fileManager
         )
-        if let occupiedPath = overlappingTargetPath(
-            in: decoded.project,
-            excludingPackageID: summary.packageID,
-            fileManager: fileManager
-        ) {
-            if decoded.project.isPrivate, !authorCopy {
-                throw PatchPackageError.privateOperationFailed
-            }
-            throw PatchPackageError.targetOccupied(occupiedPath)
-        }
+        // Packages that touch the same files may coexist in the library (for
+        // example alternative mods). PatchTransaction.apply refuses to apply a
+        // patch while another project already owns one of its targets.
         let previousData = try existingURL.map { try readPackage(at: $0) }
         let originURL = try originFileURL(
             packageID: summary.packageID,
