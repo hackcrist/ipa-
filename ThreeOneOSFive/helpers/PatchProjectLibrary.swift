@@ -130,6 +130,63 @@ enum PatchProjectLibrary {
         return try Data(contentsOf: url, options: .mappedIfSafe)
     }
 
+    private static let bundledSeedMarkerKey = "patch.bundledPackages.seeded.v1"
+
+    /// Copies patch packages shipped inside the app bundle into the local
+    /// library once, so they show up under Installed after a fresh install.
+    /// Package IDs already present in the library or previously seeded are left
+    /// alone, so deleting a bundled patch does not bring it back on next launch.
+    static func seedBundledPackages(
+        bundle: Bundle = .main,
+        fileManager: FileManager = .default
+    ) {
+        guard let bundledRoot = bundle.resourceURL?
+            .appendingPathComponent("patch", isDirectory: true) else { return }
+        let allBundledURLs = (try? fileManager.contentsOfDirectory(
+            at: bundledRoot,
+            includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey],
+            options: [.skipsHiddenFiles]
+        )) ?? []
+        let bundledURLs = allBundledURLs.filter { PatchImportRoute.recognizes($0) }
+        guard !bundledURLs.isEmpty else { return }
+
+        let defaults = UserDefaults.standard
+        var seeded = Set(defaults.stringArray(forKey: bundledSeedMarkerKey) ?? [])
+        let existingIDs = Set(load(fileManager: fileManager).map(\.id))
+        var didChange = false
+
+        for url in bundledURLs.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            do {
+                let data = try readPackage(at: url)
+                let summary = try PatchPackageCodec.inspect(data)
+                let marker = summary.packageID.uuidString
+                guard !seeded.contains(marker) else { continue }
+                guard !existingIDs.contains(summary.packageID) else {
+                    seeded.insert(marker)
+                    didChange = true
+                    continue
+                }
+                let decoded = try PatchPackageCodec.decode(data, password: nil)
+                try installImportedPackage(
+                    data: data,
+                    decoded: decoded,
+                    summary: summary,
+                    existingURL: nil,
+                    origin: nil,
+                    fileManager: fileManager
+                )
+                seeded.insert(marker)
+                didChange = true
+                log("patch: seeded bundled package \(url.lastPathComponent)")
+            } catch {
+                log("patch: skipped bundled package \(url.lastPathComponent)")
+            }
+        }
+        if didChange {
+            defaults.set(Array(seeded).sorted(), forKey: bundledSeedMarkerKey)
+        }
+    }
+
     static func save(
         data: Data,
         projectName: String,
