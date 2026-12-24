@@ -18,8 +18,6 @@ struct Inicio: View {
     @State private var mensaje = ""
     @State private var error = false
     @State private var ocupado = false
-    @State private var importar = false
-    @State private var borrar = false
     @FocusState private var foco: Bool
     private let oro = Color(red: 1, green: 0.81, blue: 0.47)
     private let fondo = Color(red: 0.075, green: 0.093, blue: 0.13)
@@ -68,11 +66,6 @@ struct Inicio: View {
             (Text("JULIO ") + Text("KEY").foregroundColor(oro)).font(.title2.bold())
             Spacer()
             Button { codigo = ""; entrada = ""; periodo = 0; cantidad = "30"; limpiar(); foco = false } label: { Image(systemName: "trash").frame(width: 36, height: 44) }.accessibilityLabel("Limpiar")
-            Menu {
-                Button("Importar archivo privado") { importar = true }
-                Button("Eliminar del iPhone", role: .destructive) { borrar = true }
-            } label: { Image(systemName: "gearshape").frame(width: 36, height: 44) }
-                .accessibilityLabel("Ajustes")
         }
     }
     private func campo(_ titulo: String, _ ejemplo: String, _ valor: Binding<String>) -> some View {
@@ -163,15 +156,5 @@ struct Inicio: View {
         .onChange(of: periodo) { _ in limpiar() }
         .onChange(of: cantidad) { _ in limpiar() }
         .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Listo") { foco = false } } }
-        .fileImporter(isPresented: $importar, allowedContentTypes: [.data]) { respuesta in
-            switch respuesta {
-            case .success(let url): ejecutar { try Caja.importar(url); return "Archivo privado guardado en el llavero." }
-            case .failure: avisar("No se pudo abrir el archivo.", fallo: true)
-            }
-        }
-        .alert("¿Eliminar el archivo privado del llavero?", isPresented: $borrar) {
-            Button("Cancelar", role: .cancel) {}
-            Button("Eliminar", role: .destructive) { ejecutar { try Caja.eliminar(); return "Eliminado del llavero." } }
-        } message: { Text("Conserva el original en tu PC para poder volver a importarlo.") }
     }
 }

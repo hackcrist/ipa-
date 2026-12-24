@@ -1,21 +1,25 @@
 # JULIO KEY para iPhone
 
-Esta versión personal permite generar y verificar licencias sin conexión. Conserva el formato de Windows. El proyecto requiere iOS 15 o posterior y Xcode moderno. El límite es la versión de iOS instalada en el teléfono.
+Versión personal que genera y verifica licencias sin conexión. Conserva el formato de Windows. Requiere iOS 15 o posterior.
+
+## Cómo funciona
+
+El secreto compartido con JULIO VIP (el mismo de `activation-secret.key`) va **incrustado en la app**, así que no hace falta importar ningún archivo: se abre, se escribe el código del dispositivo, se elige la vigencia y se pulsa **Generar clave**.
+
+**Importante:** al llevar el secreto dentro, esta IPA sirve solo para uso personal. No la compartas, no la publiques y no la instales en teléfonos de clientes: quien la tenga puede generar claves válidas. Tu copia de `activation-secret.key` en la PC sigue siendo la del generador de Windows.
 
 ## Probar en tu iPhone
 
-1. Pasa únicamente el ZIP del proyecto a un Mac y descomprímelo. Abre JulioKey.xcodeproj con Xcode.
-2. En Xcode → Settings → Accounts agrega tu cuenta de Apple. Selecciona el proyecto y luego el destino JulioKey → Signing & Capabilities. Elige tu equipo, activa la firma automática y escribe un identificador único, por ejemplo com.tunombre.juliokey.
-3. Conecta tu iPhone, selecciónalo como destino y pulsa ▶. Si lo solicita, activa el modo desarrollador en el iPhone.
-4. En la app pulsa el engranaje → Importar archivo privado. Selecciona tu archivo original activation-secret.key de 32 bytes desde Archivos. Transfiérelo por separado solo a tu iPhone de confianza, por ejemplo mediante una unidad USB personal. Conserva el original de Windows y retira del teléfono la copia usada para importar.
-5. Introduce el código del dispositivo, elige el plazo y pulsa Generar clave. Verificar permite consultar el estado. El plazo termina a medianoche UTC. Copiar guarda la licencia en el portapapeles local durante dos minutos.
+1. En la PC, ejecutá `bash comprobar.sh` si tenés Mac (opcional) o directamente compilá desde GitHub Actions.
+2. Firmá la IPA `JULIO-KEY-unsigned.ipa` con esing e instalala en el iPhone.
+3. Abrí **JULIO KEY**, escribí el código de 8 caracteres que muestra la app a activar (por ejemplo `A1B2-C3D4`), elegí la vigencia y pulsá **Generar clave**.
+4. Pulsá **Copiar** (la clave queda en el portapapeles local 2 minutos) y pegala en la pantalla de activación de JULIO VIP.
+5. **Verificar** permite consultar el estado de una clave para un dispositivo. El plazo termina a medianoche UTC.
 
-El archivo privado permite emitir licencias. Nunca lo agregues al proyecto ni lo envíes a clientes. La app guarda una copia en el llavero del dispositivo y pide autorización para usarla. Requiere un código de desbloqueo. Si lo desactivas, puedes tener que volver a importar el archivo. Eliminar del iPhone solo quita la copia del llavero.
+## Compilar desde el repo
 
-## Comprobar y exportar
+El workflow `.github/workflows/build-juliokey.yml` compila la app sin firmar y sube el artefacto **`JULIO-KEY-ipa`**. Después se firma con esing como cualquier IPA.
 
-Desde Terminal, en esta carpeta, ejecuta `bash comprobar.sh` para contrastar dos ejemplos ficticios de Windows y compilar para simulador.
+Los scripts `comprobar.sh` y `crear-ipa.sh` sirven si algún día compilás en una Mac con Xcode.
 
-Para una IPA de desarrollo necesitas certificados y perfiles de tu equipo que permitan exportar y que incluyan el dispositivo. En Xcode selecciona un destino físico, Product → Archive → Distribute App y elige la distribución de desarrollo para dispositivos registrados. Si ya tienes la firma configurada, también puedes ejecutar `bash crear-ipa.sh TU_TEAM_ID com.tunombre.juliokey` con los datos reales de tu equipo. Busca el resultado dentro de Salida. Una cuenta personal gratuita puede servir para probar con ▶ aunque no permita la exportación.
-
-No se incluyen certificados, claves privadas ni una IPA firmada. La aplicación no se ha probado en hardware de Apple desde Windows.
+No se incluyen certificados ni claves privadas. La aplicación no se ha probado en hardware de Apple desde Windows.
